@@ -6,7 +6,7 @@ import { getDashboard } from '../api'
 import Card from '../components/Card'
 import LoadingSpinner from '../components/LoadingSpinner'
 import { useI18n } from '../i18n'
-import { STATUS, VERIFICATION, errMsg, pct } from '../utils/format'
+import { STATUS, VERIFICATION, errMsg, pct, formatDuration } from '../utils/format'
 
 const PIE_COLORS = { unverified: '#9ca3af', verified: '#10b981', dismissed: '#f59e0b' }
 const BAR_COLOR = '#6366f1'
@@ -46,6 +46,17 @@ export default function Dashboard() {
             <Stat key={k} label={t(STATUS[k].label)} value={n} to={`/incidents`} />
           ))}
         </div>
+      </div>
+
+      <div>
+        <div className="text-sm font-medium text-gray-700 mb-2">{t('Hiệu quả xử lý')}</div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <Stat label={t('MTTA (thời gian tiếp nhận trung bình)')} value={formatDuration(d.mtta_seconds)} />
+          <Stat label={t('MTTR (thời gian xử lý trung bình)')} value={formatDuration(d.mttr_seconds)} />
+        </div>
+        <p className="text-xs text-gray-500 mt-2">
+          {t('MTTA: từ lúc tạo sự cố đến lần đầu chuyển Đang xử lý ({a} sự cố). MTTR: từ lúc tạo đến lúc Đã xử lý ({b} sự cố).', { a: d.mtta_count, b: d.mttr_count })}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

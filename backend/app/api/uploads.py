@@ -119,17 +119,19 @@ def create_upload(incident_id: int, background: BackgroundTasks, data_type: str 
         raise HTTPException(422, "File rỗng")
     digest = sha.hexdigest()
 
-    # Mỗi file (theo nội dung) chỉ được upload một lần trong toàn hệ thống, kể cả ở sự cố khác.
-    # File đã lỗi (failed) không tính, nên upload lại được. File upload nhầm thì xóa đi (DELETE /uploads/{id}) rồi upload lại.
-    dup = (db.query(Upload, Incident.code).join(Incident, Incident.id == Upload.incident_id)
-           .filter(Upload.file_hash == digest, Upload.status != "failed")
-           .order_by(Upload.id).first())
+    # Cùng sự cố: mỗi file (theo nội dung) chỉ upload một lần. File đã lỗi (failed) không tính, nên upload lại được.
+    # Khác sự cố: vẫn nhận (một file có thể liên quan nhiều sự cố) nhưng kèm cảnh báo để chuyên viên biết.
+    dup = (db.query(Upload).filter(Upload.incident_id == inc.id, Upload.file_hash == digest,
+                                   Upload.status != "failed").order_by(Upload.id).first())
     if dup:
         _remove(path)
-        d, code = dup
-        if d.incident_id == inc.id:
-            raise HTTPException(409, f"File này đã được upload vào sự cố (upload #{d.id}, {d.original_filename})")
-        raise HTTPException(409, f"File này đã được upload vào sự cố {code} (upload #{d.id}, {d.original_filename})")
+        raise HTTPException(409, f"File này đã được upload vào sự cố (upload #{dup.id}, {dup.original_filename})")
+    warnings = []
+    elsewhere = (db.query(Incident.code).join(Upload, Upload.incident_id == Incident.id)
+                 .filter(Upload.file_hash == digest, Upload.incident_id != inc.id, Upload.status != "failed")
+                 .order_by(Upload.id).first())
+    if elsewhere:
+        warnings.append(f"File giống hệt file đã upload ở sự cố {elsewhere[0]}")
 
     try:
         model = classifier.get_active_model(db, data_type)
@@ -154,7 +156,7 @@ def create_upload(incident_id: int, background: BackgroundTasks, data_type: str 
     db.commit()
     db.refresh(up)
     background.add_task(process_upload, up.id)
-    return upload_out(db, up)
+    return upload_out(db, up, warnings)
 
 @router.get("/incidents/{incident_id}/uploads", response_model=list[UploadOut])
 def list_uploads(incident_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
@@ -244,7 +246,7 @@ def get_upload(upload_id: int, db: Session = Depends(get_db), user: User = Depen
 
 @router.delete("/uploads/{upload_id}", status_code=204)
 def delete_upload(upload_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
-    # Xóa file upload nhầm cùng mọi cảnh báo sinh từ nó (kể cả đã xác minh); hash được giải phóng nên upload lại được.
+    # Xóa file upload nhầm cùng mọi cảnh báo sinh từ nó (kể cả đã xác minh); sau đó upload lại được vào cùng sự cố.
     # Chỉ khi sự cố còn Mới hoặc Đang xử lý và file không đang xử lý.
     up = db.get(Upload, upload_id)
     if not up:

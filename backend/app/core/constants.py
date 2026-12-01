@@ -13,9 +13,12 @@ UPLOADABLE_STATUSES = {"new", "in_progress"}
 TERMINAL_STATUSES = {"closed", "cancelled"}
 # Chuyển sang các trạng thái này phải đợi file đang xử lý xong
 BLOCKED_WHILE_PROCESSING = {"resolved", "closed", "cancelled"}
-# Chuyển trạng thái bắt buộc ghi lý do
+# Chuyển trạng thái bắt buộc ghi lý do (với in_progress -> resolved là kết luận xử lý)
 NOTE_REQUIRED = {("resolved", "in_progress"), ("new", "cancelled"),
-                 ("in_progress", "cancelled"), ("resolved", "cancelled")}
+                 ("in_progress", "cancelled"), ("resolved", "cancelled"),
+                 ("in_progress", "resolved")}
+# Kết luận khi chuyển sang Đã xử lý (nguyên nhân, cách xử lý, kết quả) phải đủ dài
+RESOLVE_NOTE_MIN = 10
 
 SEVERITIES = ("low", "medium", "high", "critical")
 INCIDENT_SOURCES = ("ids_ips", "email", "endpoint", "manual", "other")

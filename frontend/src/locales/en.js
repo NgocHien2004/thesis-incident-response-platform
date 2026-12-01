@@ -308,6 +308,22 @@ const EN = {
   'Dịch vụ AI không phản hồi': 'The AI service is not responding',
   'Không khả dụng': 'Unavailable',
 
+  // Kết luận xử lý, MTTA/MTTR
+  'dưới 1 phút': 'under 1 minute',
+  '{d} ngày {h} giờ': '{d}d {h}h',
+  '{h} giờ {m} phút': '{h}h {m}m',
+  '{m} phút': '{m} min',
+  'Kết luận xử lý': 'Resolution',
+  'Kết luận: nguyên nhân, cách xử lý, kết quả (bắt buộc)': 'Conclusion: cause, action taken, outcome (required)',
+  'Còn {n} cảnh báo chưa xác minh': '{n} alert(s) still unverified',
+  'Còn {n} cảnh báo chưa xác minh. Bạn vẫn đánh dấu đã xử lý được, nhưng phải xác minh hết trước khi đóng sự cố.':
+    '{n} alert(s) are still unverified. You can mark the incident resolved, but all alerts must be verified before closing it.',
+  'Hiệu quả xử lý': 'Response performance',
+  'MTTA (thời gian tiếp nhận trung bình)': 'MTTA (mean time to acknowledge)',
+  'MTTR (thời gian xử lý trung bình)': 'MTTR (mean time to resolve)',
+  'MTTA: từ lúc tạo sự cố đến lần đầu chuyển Đang xử lý ({a} sự cố). MTTR: từ lúc tạo đến lúc Đã xử lý ({b} sự cố).':
+    'MTTA: from incident creation to first move to In progress ({a} incidents). MTTR: from creation to Resolved ({b} incidents).',
+
   // Dashboard và danh sách cảnh báo
   'Tổng quan': 'Overview',
   'Sự cố theo trạng thái (tổng {n})': 'Incidents by status (total {n})',
@@ -371,6 +387,8 @@ const EN = {
 
 // Thông báo có phần thay đổi (số, tên): [biểu thức khớp, mẫu tiếng Anh với {1}, {2}, ...]
 export const PATTERNS = [
+  [/^Cần ghi kết luận xử lý \(ít nhất (\d+) ký tự\)$/, 'A resolution conclusion is required (at least {1} characters)'],
+  [/^Còn (\d+) cảnh báo chưa xác minh\. Hãy xác minh, bỏ qua hoặc chuyển chúng đi trước khi đóng sự cố$/, '{1} alert(s) are still unverified. Verify, dismiss or move them before closing the incident'],
   [/^File vượt quá (\d+) MB$/, 'The file exceeds {1} MB'],
   [/^File vượt quá (\d+) dòng dữ liệu cho phép$/, 'The file exceeds the allowed {1} data rows'],
   [/^Thiếu (\d+)\/(\d+) cột đặc trưng CIC-IDS2017: (.*)$/, 'Missing {1}/{2} CIC-IDS2017 feature columns: {3}'],

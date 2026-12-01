@@ -85,6 +85,9 @@ export default function IncidentDetail() {
 
   const terminal = isTerminal(inc.status)
   const typeLabel = t(inc.attack_type_name || inc.attack_type)
+  // Kết luận xử lý gần nhất (ghi lúc chuyển sang Đã xử lý) và số cảnh báo còn chờ xác minh
+  const conclusion = [...history].reverse().find(h => h.new_status === 'resolved' && h.note)
+  const pendingAlerts = inc.unverified_alerts
 
   const doTransition = async (reason) => {
     try {
@@ -129,12 +132,17 @@ export default function IncidentDetail() {
             <h1 className="text-xl font-bold text-gray-900 mt-1">{inc.title}</h1>
           </div>
           <div className="flex flex-wrap gap-2">
-            {inc.allowed_transitions.map(to => (
-              <button key={to} onClick={() => setTransition(to)}
-                className={`px-3 py-2 text-sm rounded-lg ${to === 'cancelled' ? 'border border-red-300 text-red-700 hover:bg-red-50' : 'bg-primary-600 hover:bg-primary-700 text-white'}`}>
-                {t(transitionLabel(inc.status, to))}
-              </button>
-            ))}
+            {inc.allowed_transitions.map(to => {
+              const blocked = to === 'closed' && pendingAlerts > 0
+              return (
+                <button key={to} disabled={blocked}
+                  title={blocked ? t('Còn {n} cảnh báo chưa xác minh', { n: pendingAlerts }) : undefined}
+                  onClick={() => setTransition(to)}
+                  className={`px-3 py-2 text-sm rounded-lg disabled:opacity-50 ${to === 'cancelled' ? 'border border-red-300 text-red-700 hover:bg-red-50' : 'bg-primary-600 hover:bg-primary-700 text-white'}`}>
+                  {t(transitionLabel(inc.status, to))}
+                </button>
+              )
+            })}
             {!terminal && <button onClick={() => setShowEdit(true)} className="px-3 py-2 text-sm border rounded-lg hover:bg-gray-50">{t('Sửa')}</button>}
             {inc.can_delete && <button onClick={() => setShowDelete(true)} className="px-3 py-2 text-sm border border-red-300 text-red-700 rounded-lg hover:bg-red-50">{t('Xóa')}</button>}
           </div>
@@ -157,6 +165,15 @@ export default function IncidentDetail() {
         <div><div className="text-xs text-gray-500">{t('Đóng lúc')}</div>{formatDateTime(inc.closed_at)}</div>
         <div className="col-span-2 md:col-span-4"><div className="text-xs text-gray-500">{t('Mô tả')}</div><div className="whitespace-pre-wrap">{inc.description || '—'}</div></div>
       </div>
+
+      {conclusion && (inc.status === 'resolved' || inc.status === 'closed') && (
+        <div className="bg-teal-50 border border-teal-200 rounded-lg px-4 py-3 text-sm">
+          <div className="text-xs text-teal-700 mb-1">
+            {t('Kết luận xử lý')} · {conclusion.changed_by_name} · {formatDateTime(conclusion.changed_at)}
+          </div>
+          <div className="whitespace-pre-wrap">{conclusion.note}</div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <Stat label="Tổng cảnh báo" value={inc.alert_count} />
@@ -222,8 +239,12 @@ export default function IncidentDetail() {
       <ConfirmModal
         open={!!transition}
         title={transition ? t(transitionLabel(inc.status, transition)) : ''}
-        message={transition ? t('Chuyển sự cố sang “{status}”?', { status: t(STATUS[transition].label) }) : ''}
+        message={!transition ? '' : transition === 'resolved' && pendingAlerts > 0
+          ? t('Còn {n} cảnh báo chưa xác minh. Bạn vẫn đánh dấu đã xử lý được, nhưng phải xác minh hết trước khi đóng sự cố.', { n: pendingAlerts })
+          : t('Chuyển sự cố sang “{status}”?', { status: t(STATUS[transition].label) })}
         withReason={transition ? needsReason(inc.status, transition) : false}
+        reasonLabel={transition === 'resolved' ? t('Kết luận: nguyên nhân, cách xử lý, kết quả (bắt buộc)') : undefined}
+        minLength={transition === 'resolved' ? 10 : 3}
         danger={transition === 'cancelled'}
         onConfirm={doTransition}
         onClose={() => setTransition(null)}

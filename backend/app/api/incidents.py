@@ -9,7 +9,7 @@ from app.core.dependencies import get_current_user
 from app.core.paging import apply_page, page_response
 from app.core.timeutils import utcnow
 from app.core.constants import (INCIDENT_STATUSES, INCIDENT_TRANSITIONS, SEVERITIES, INCIDENT_SOURCES,
-                                BLOCKED_WHILE_PROCESSING, NOTE_REQUIRED)
+                                BLOCKED_WHILE_PROCESSING, NOTE_REQUIRED, RESOLVE_NOTE_MIN)
 from app.models.user import User
 from app.models.incident import Incident, AttackType, IncidentStatusHistory
 from app.models.alert import Alert
@@ -213,10 +213,20 @@ def change_status(incident_id: int, payload: StatusChange, db: Session = Depends
         allowed = ", ".join(sorted(INCIDENT_TRANSITIONS[old])) or "không có"
         raise HTTPException(409, f"Không chuyển được từ {old} sang {new}. Cho phép: {allowed}")
     note = (payload.note or "").strip()
-    if (old, new) in NOTE_REQUIRED and len(note) < 3:
-        raise HTTPException(422, "Cần ghi lý do khi hủy hoặc mở lại sự cố")
+    if (old, new) in NOTE_REQUIRED:
+        if new == "resolved":
+            if len(note) < RESOLVE_NOTE_MIN:
+                raise HTTPException(422, f"Cần ghi kết luận xử lý (ít nhất {RESOLVE_NOTE_MIN} ký tự)")
+        elif len(note) < 3:
+            raise HTTPException(422, "Cần ghi lý do khi hủy hoặc mở lại sự cố")
     if new in BLOCKED_WHILE_PROCESSING and processing_count(db, inc.id):
         raise HTTPException(409, "Còn file đang xử lý, hãy đợi xong rồi mới chuyển trạng thái")
+    if new == "closed":
+        pending = db.query(Alert).filter(Alert.incident_id == inc.id,
+                                         Alert.verification_status == "unverified").count()
+        if pending:
+            raise HTTPException(409, f"Còn {pending} cảnh báo chưa xác minh. "
+                                     "Hãy xác minh, bỏ qua hoặc chuyển chúng đi trước khi đóng sự cố")
     now = utcnow()
     inc.status = new
     inc.updated_at = now

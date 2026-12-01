@@ -2,8 +2,8 @@ import { useState } from 'react'
 import Modal from './Modal'
 import { useI18n } from '../i18n'
 
-// Hộp xác nhận; withReason=true thì bắt buộc nhập lý do (ít nhất 3 ký tự)
-export default function ConfirmModal({ open, title, message, confirmText = 'Xác nhận', danger, withReason, onConfirm, onClose }) {
+// Hộp xác nhận; withReason=true thì bắt buộc nhập lý do (mặc định ít nhất 3 ký tự, đổi bằng minLength)
+export default function ConfirmModal({ open, title, message, confirmText = 'Xác nhận', danger, withReason, reasonLabel, minLength = 3, onConfirm, onClose }) {
   const { t } = useI18n()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
@@ -18,7 +18,7 @@ export default function ConfirmModal({ open, title, message, confirmText = 'Xác
     }
   }
 
-  const invalid = withReason && reason.trim().length < 3
+  const invalid = withReason && reason.trim().length < minLength
   return (
     <Modal open={open} onClose={onClose} title={title}>
       {message && <p className="text-sm text-gray-700 mb-3">{message}</p>}
@@ -27,7 +27,7 @@ export default function ConfirmModal({ open, title, message, confirmText = 'Xác
           value={reason}
           onChange={e => setReason(e.target.value)}
           rows={3}
-          placeholder={t('Lý do (bắt buộc)')}
+          placeholder={reasonLabel || t('Lý do (bắt buộc)')}
           className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary-500"
         />
       )}

@@ -51,8 +51,9 @@ export function transitionLabel(from, to) {
   return t[from] || t.any || to
 }
 
+// Hủy, mở lại và đánh dấu đã xử lý đều bắt buộc nhập lý do/kết luận
 export const needsReason = (from, to) =>
-  to === 'cancelled' || (from === 'resolved' && to === 'in_progress')
+  to === 'cancelled' || to === 'resolved' || (from === 'resolved' && to === 'in_progress')
 
 export const isTerminal = (status) => status === 'closed' || status === 'cancelled'
 export const canUpload = (status) => status === 'new' || status === 'in_progress'
@@ -61,6 +62,17 @@ export function formatDateTime(v) {
   if (!v) return '—'
   const d = new Date(v)
   return isNaN(d) ? '—' : d.toLocaleString(locale())
+}
+
+// Đổi số giây thành chuỗi dễ đọc, dùng cho MTTA/MTTR
+export function formatDuration(sec) {
+  if (sec == null) return '—'
+  const total = Math.round(sec / 60)
+  if (total < 1) return tr('dưới 1 phút')
+  const d = Math.floor(total / 1440), h = Math.floor((total % 1440) / 60), m = total % 60
+  if (d) return tr('{d} ngày {h} giờ', { d, h })
+  if (h) return tr('{h} giờ {m} phút', { h, m })
+  return tr('{m} phút', { m })
 }
 
 // Xếp loại tấn công theo tên đang hiển thị (đúng thứ tự chữ cái của ngôn ngữ), "Khác" luôn ở cuối
