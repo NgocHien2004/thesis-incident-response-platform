@@ -1,0 +1,105 @@
+{
+ "BENIGN": {
+  "precision": 0.9997083432942864,
+  "recall": 0.9980096035435739,
+  "f1-score": 0.9988582511656348,
+  "support": 419012.0
+ },
+ "Bot": {
+  "precision": 0.6634799235181644,
+  "recall": 0.8897435897435897,
+  "f1-score": 0.76013143483023,
+  "support": 390.0
+ },
+ "DDoS": {
+  "precision": 0.9992579574301894,
+  "recall": 0.9993360153107058,
+  "f1-score": 0.9992969848461178,
+  "support": 25603.0
+ },
+ "DoS GoldenEye": {
+  "precision": 0.9803545759463345,
+  "recall": 0.9946524064171123,
+  "f1-score": 0.9874517374517374,
+  "support": 2057.0
+ },
+ "DoS Hulk": {
+  "precision": 0.9899690473460965,
+  "recall": 0.9992189533975527,
+  "f1-score": 0.9945724939174501,
+  "support": 34569.0
+ },
+ "DoS Slowhttptest": {
+  "precision": 0.978240302743614,
+  "recall": 0.988527724665392,
+  "f1-score": 0.983357108892059,
+  "support": 1046.0
+ },
+ "DoS slowloris": {
+  "precision": 0.9759036144578314,
+  "recall": 0.9777158774373259,
+  "f1-score": 0.9768089053803339,
+  "support": 1077.0
+ },
+ "FTP-Patator": {
+  "precision": 0.9974683544303797,
+  "recall": 0.9966273187183811,
+  "f1-score": 0.9970476592155209,
+  "support": 1186.0
+ },
+ "Heartbleed": {
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1-score": 0.0,
+  "support": 2.0
+ },
+ "Infiltration": {
+  "precision": 1.0,
+  "recall": 0.7142857142857143,
+  "f1-score": 0.8333333333333334,
+  "support": 7.0
+ },
+ "PortScan": {
+  "precision": 0.9880004363477691,
+  "recall": 0.9986217542312145,
+  "f1-score": 0.9932827022729143,
+  "support": 18139.0
+ },
+ "SSH-Patator": {
+  "precision": 0.9905660377358491,
+  "recall": 0.9782608695652174,
+  "f1-score": 0.984375,
+  "support": 644.0
+ },
+ "Web Attack - Brute Force": {
+  "precision": 0.6897590361445783,
+  "recall": 0.7789115646258503,
+  "f1-score": 0.731629392971246,
+  "support": 294.0
+ },
+ "Web Attack - Sql Injection": {
+  "precision": 0.0,
+  "recall": 0.0,
+  "f1-score": 0.0,
+  "support": 4.0
+ },
+ "Web Attack - XSS": {
+  "precision": 0.368,
+  "recall": 0.35384615384615387,
+  "f1-score": 0.3607843137254902,
+  "support": 130.0
+ },
+ "accuracy": 0.9976832751507458,
+ "macro avg": {
+  "precision": 0.774713841959673,
+  "recall": 0.777850503052519,
+  "f1-score": 0.7733952878668046,
+  "support": 504160.0
+ },
+ "weighted avg": {
+  "precision": 0.997789509228712,
+  "recall": 0.9976832751507458,
+  "f1-score": 0.9977182844517404,
+  "support": 504160.0
+ }
+}

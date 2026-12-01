@@ -1,0 +1,499 @@
+{
+ "n_test": 504160,
+ "n_benign": 419012,
+ "n_attack": 85148,
+ "rules": {
+  "A": {
+   "0.5": {
+    "fp_per_1000_benign": 6.489,
+    "attack_with_alert_pct": 99.88,
+    "alerts": 87765,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9872,
+      "precision": 0.1401
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.6667,
+      "precision": 0.827
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.6231,
+      "precision": 0.4551
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.25,
+      "precision": 1.0
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9994,
+      "precision": 0.9893
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9998,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.6": {
+    "fp_per_1000_benign": 4.976,
+    "attack_with_alert_pct": 99.62,
+    "alerts": 86908,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9795,
+      "precision": 0.1751
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.5238,
+      "precision": 0.9112
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.3,
+      "precision": 0.4105
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.25,
+      "precision": 1.0
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9993,
+      "precision": 0.9892
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9996,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.7": {
+    "fp_per_1000_benign": 3.943,
+    "attack_with_alert_pct": 99.35,
+    "alerts": 86248,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9718,
+      "precision": 0.2087
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.4082,
+      "precision": 0.916
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.0538,
+      "precision": 0.5385
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.25,
+      "precision": 1.0
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9993,
+      "precision": 0.9892
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9995,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.8": {
+    "fp_per_1000_benign": 2.346,
+    "attack_with_alert_pct": 99.13,
+    "alerts": 85394,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9564,
+      "precision": 0.3238
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.2823,
+      "precision": 0.9432
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.0308,
+      "precision": 0.8
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.0,
+      "precision": null
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9989,
+      "precision": 0.9893
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9991,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.9": {
+    "fp_per_1000_benign": 0.84,
+    "attack_with_alert_pct": 98.82,
+    "alerts": 84493,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9179,
+      "precision": 0.7061
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.1497,
+      "precision": 0.9565
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.0154,
+      "precision": 1.0
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.0,
+      "precision": null
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9982,
+      "precision": 0.9893
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9986,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.95": {
+    "fp_per_1000_benign": 0.718,
+    "attack_with_alert_pct": 98.36,
+    "alerts": 84052,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.8231,
+      "precision": 0.7661
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.0816,
+      "precision": 1.0
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.0154,
+      "precision": 1.0
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.0,
+      "precision": null
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9955,
+      "precision": 0.9893
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9979,
+      "precision": 1.0
+     }
+    }
+   }
+  },
+  "B": {
+   "0.5": {
+    "fp_per_1000_benign": 7.821,
+    "attack_with_alert_pct": 99.97,
+    "alerts": 88398,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9872,
+      "precision": 0.14
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.6939,
+      "precision": 0.7528
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.6692,
+      "precision": 0.1579
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.25,
+      "precision": 0.5
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9994,
+      "precision": 0.9891
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 1.0,
+      "precision": 0.9999
+     }
+    }
+   },
+   "0.6": {
+    "fp_per_1000_benign": 5.429,
+    "attack_with_alert_pct": 99.94,
+    "alerts": 87375,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9795,
+      "precision": 0.1751
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.6939,
+      "precision": 0.8063
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.6615,
+      "precision": 0.3629
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.25,
+      "precision": 0.5
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9994,
+      "precision": 0.9891
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9998,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.7": {
+    "fp_per_1000_benign": 4.153,
+    "attack_with_alert_pct": 99.83,
+    "alerts": 86745,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9744,
+      "precision": 0.2091
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.6871,
+      "precision": 0.8145
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.6538,
+      "precision": 0.467
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.25,
+      "precision": 0.5
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9994,
+      "precision": 0.9891
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9996,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.8": {
+    "fp_per_1000_benign": 2.398,
+    "attack_with_alert_pct": 99.72,
+    "alerts": 85918,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9564,
+      "precision": 0.3238
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.6803,
+      "precision": 0.823
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.6385,
+      "precision": 0.4854
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.25,
+      "precision": 0.5
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9993,
+      "precision": 0.9891
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9993,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.9": {
+    "fp_per_1000_benign": 0.842,
+    "attack_with_alert_pct": 99.41,
+    "alerts": 84998,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.9179,
+      "precision": 0.7061
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.6463,
+      "precision": 0.8225
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.6154,
+      "precision": 0.479
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.0,
+      "precision": 0.0
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.9987,
+      "precision": 0.9891
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9987,
+      "precision": 1.0
+     }
+    }
+   },
+   "0.95": {
+    "fp_per_1000_benign": 0.723,
+    "attack_with_alert_pct": 99.02,
+    "alerts": 84614,
+    "per_class": {
+     "Bot": {
+      "support": 390,
+      "recall": 0.8231,
+      "precision": 0.7643
+     },
+     "Web Attack - Brute Force": {
+      "support": 294,
+      "recall": 0.5408,
+      "precision": 0.803
+     },
+     "Web Attack - XSS": {
+      "support": 130,
+      "recall": 0.5923,
+      "precision": 0.4753
+     },
+     "Web Attack - Sql Injection": {
+      "support": 4,
+      "recall": 0.0,
+      "precision": null
+     },
+     "PortScan": {
+      "support": 18139,
+      "recall": 0.996,
+      "precision": 0.9892
+     },
+     "DDoS": {
+      "support": 25603,
+      "recall": 0.9981,
+      "precision": 1.0
+     }
+    }
+   }
+  }
+ },
+ "calibration_argmax_probability": [
+  {
+   "bin": "0.00-0.50",
+   "n": 633,
+   "mean_confidence": 0.4582,
+   "accuracy": 0.7694
+  },
+  {
+   "bin": "0.50-0.60",
+   "n": 1819,
+   "mean_confidence": 0.5466,
+   "accuracy": 0.6091
+  },
+  {
+   "bin": "0.60-0.70",
+   "n": 2760,
+   "mean_confidence": 0.6587,
+   "accuracy": 0.8221
+  },
+  {
+   "bin": "0.70-0.80",
+   "n": 6495,
+   "mean_confidence": 0.753,
+   "accuracy": 0.8945
+  },
+  {
+   "bin": "0.80-0.90",
+   "n": 18623,
+   "mean_confidence": 0.8567,
+   "accuracy": 0.9656
+  },
+  {
+   "bin": "0.90-0.95",
+   "n": 11895,
+   "mean_confidence": 0.9245,
+   "accuracy": 0.9952
+  },
+  {
+   "bin": "0.95-1.00",
+   "n": 461935,
+   "mean_confidence": 0.9982,
+   "accuracy": 0.9993
+  }
+ ]
+}

@@ -334,7 +334,17 @@ const EN = {
   'Chưa có cảnh báo': 'No alerts yet',
   'Số cảnh báo': 'Alerts',
   'Trạng thái xác minh cảnh báo': 'Alert verification status',
-  'Tỉ lệ bỏ qua (false positive)': 'Dismissal rate (false positives)',
+  'Tỉ lệ cảnh báo giả (1 − precision vận hành)': 'False alert rate (1 − operational precision)',
+  'Chỉ tính trên cảnh báo đã được chuyên viên quyết định. Không phải false positive rate chuẩn FP / (FP + TN), vì hệ thống không lưu các dòng bình thường.':
+    'Counts only alerts an analyst has decided on. This is not the standard false positive rate FP / (FP + TN), because benign rows are not stored.',
+  'Tỉ lệ cảnh báo giả theo nhãn': 'False alert rate by label',
+  'Tỉ lệ cảnh báo giả': 'False alert rate',
+  'Nhãn có tỉ lệ cao là nhãn gây nhiễu: có thể nâng ngưỡng hoặc tắt cờ “Nguy hiểm” cho nhãn đó trong Cấu hình.':
+    'A high rate marks a noisy label: raise the threshold or untick “Dangerous” for it in Settings.',
+  'AI gợi ý loại tấn công: {name} ({n}/{total} cảnh báo có nhãn {label}). Chuyên viên quyết định có áp dụng hay không.':
+    'AI suggests attack type: {name} ({n}/{total} alerts labelled {label}). The analyst decides whether to apply it.',
+  'Áp dụng gợi ý': 'Apply suggestion',
+  'Đã đổi loại tấn công': 'Attack type updated',
   '= Bỏ qua / (Đã xác minh + Bỏ qua)': '= Dismissed / (Verified + Dismissed)',
   'Chưa có cảnh báo nào được xác minh hoặc bỏ qua.': 'No alert has been verified or dismissed yet.',
   'Có {n} cảnh báo chưa gắn sự cố.': '{n} alert(s) are not assigned to an incident.',

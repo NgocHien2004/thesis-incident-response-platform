@@ -94,6 +94,31 @@ def to_float(v) -> float:
     return x if np.isfinite(x) else 0.0
 
 
+def network_decision(proba, classes: List[str]):
+    """Quy tắc B: P(tấn công) = 1 − P(BENIGN).
+    - P(tấn công) ≥ 0,5: nhãn là lớp tấn công có xác suất cao nhất, confidence = P(tấn công).
+    - ngược lại: nhãn BENIGN, confidence = P(BENIGN).
+    Nhờ vậy các lớp giống nhau chia xác suất (XSS và Brute Force của web attack) không bị tụt dưới ngưỡng chỉ vì
+    xác suất bị chia. Hệ quả: ngưỡng cảnh báo nhỏ hơn 0,5 hoạt động như 0,5. Mô hình không có lớp BENIGN thì
+    dùng xác suất lớp cao nhất như trước."""
+    benign = next((i for i, c in enumerate(classes) if str(c).strip().upper() == "BENIGN"), None)
+    out = []
+    for row in proba:
+        if benign is None:
+            b = int(row.argmax())
+            out.append({"label": classes[b], "confidence": round(float(row[b]), 4)})
+            continue
+        p_attack = 1.0 - float(row[benign])
+        if p_attack >= 0.5:
+            attack = row.copy()
+            attack[benign] = -1.0
+            b = int(attack.argmax())
+            out.append({"label": classes[b], "confidence": round(p_attack, 4)})
+        else:
+            out.append({"label": classes[benign], "confidence": round(float(row[benign]), 4)})
+    return out
+
+
 def predict_network(rows: List[dict]):
     X = np.zeros((len(rows), len(_feature_names)))
     for i, row in enumerate(rows):
@@ -106,8 +131,7 @@ def predict_network(rows: List[dict]):
             X[i, j] = to_float(by_name.get(col, 0))
     proba = network_model.predict_proba(scaler.transform(X))
     classes = [network_labels[int(c)] for c in network_model.classes_]
-    best = proba.argmax(axis=1)
-    return [{"label": classes[b], "confidence": round(float(proba[i, b]), 4)} for i, b in enumerate(best)]
+    return network_decision(proba, classes)
 
 
 def predict_email(rows: List[dict]):

@@ -32,6 +32,19 @@ EMAIL_ONLY_FORMATS = {"eml", "zip"}
 
 BENIGN_LABELS = {"BENIGN", "NON_SPAM", "HAM"}
 
+# Gợi ý loại tấn công của sự cố từ nhãn đầu ra của mô hình (chuyên viên vẫn là người quyết định).
+# Nhãn không có trong bảng này (ví dụ ATTACK của mô hình nhị phân cũ) thì không dùng để gợi ý.
+LABEL_TO_ATTACK_TYPE = {
+    "DDoS": "ddos", "DoS GoldenEye": "ddos", "DoS Hulk": "ddos", "DoS Slowhttptest": "ddos", "DoS slowloris": "ddos",
+    "FTP-Patator": "brute_force", "SSH-Patator": "brute_force", "Web Attack - Brute Force": "brute_force",
+    "PortScan": "port_scan",
+    "Web Attack - Sql Injection": "web_attack", "Web Attack - XSS": "web_attack",
+    "Bot": "botnet",
+    "Infiltration": "infiltration",
+    "Heartbleed": "other",
+    "SPAM": "spam",
+}
+
 DEFAULT_SETTINGS = {
     "threshold_network": ("0.80", "Ngưỡng confidence để sinh cảnh báo từ luồng mạng (0 đến 1)"),
     "threshold_email":   ("0.80", "Ngưỡng confidence để sinh cảnh báo từ email (0 đến 1)"),

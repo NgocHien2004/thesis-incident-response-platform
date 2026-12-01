@@ -100,7 +100,7 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card title={t('Tỉ lệ bỏ qua (false positive)')}>
+        <Card title={t('Tỉ lệ cảnh báo giả (1 − precision vận hành)')}>
           <div className="py-4 text-center">
             <div className="text-4xl font-bold text-yellow-600">{pct(d.false_positive_rate)}</div>
             <div className="text-sm text-gray-600 mt-2">
@@ -108,6 +108,7 @@ export default function Dashboard() {
               = {d.alerts_by_verification.dismissed} / {decided}
             </div>
             {d.false_positive_rate === null && <div className="text-xs text-gray-500 mt-2">{t('Chưa có cảnh báo nào được xác minh hoặc bỏ qua.')}</div>}
+            <div className="text-xs text-gray-500 mt-2">{t('Chỉ tính trên cảnh báo đã được chuyên viên quyết định. Không phải false positive rate chuẩn FP / (FP + TN), vì hệ thống không lưu các dòng bình thường.')}</div>
           </div>
           {d.alerts_unassigned > 0 && (
             <div className="text-sm bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2 mt-2">
@@ -115,6 +116,40 @@ export default function Dashboard() {
             </div>
           )}
         </Card>
+
+        <div className="lg:col-span-2">
+          <Card title={t('Tỉ lệ cảnh báo giả theo nhãn')}>
+            {d.dismissal_by_label.length === 0 ? <div className="text-sm text-gray-500 py-8 text-center">{t('Chưa có cảnh báo')}</div> : (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="text-left text-gray-600">
+                      <tr>
+                        <th className="py-1">{t('Nhãn')}</th>
+                        <th className="text-right">{t('Đã xác minh')}</th>
+                        <th className="text-right">{t('Bỏ qua')}</th>
+                        <th className="text-right">{t('Chưa xác minh')}</th>
+                        <th className="text-right">{t('Tỉ lệ cảnh báo giả')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.dismissal_by_label.map(r => (
+                        <tr key={r.label} className="border-t">
+                          <td className="py-1.5 font-medium">{r.label}</td>
+                          <td className="text-right">{r.verified}</td>
+                          <td className="text-right">{r.dismissed}</td>
+                          <td className="text-right">{r.unverified}</td>
+                          <td className="text-right">{pct(r.rate)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">{t('Nhãn có tỉ lệ cao là nhãn gây nhiễu: có thể nâng ngưỡng hoặc tắt cờ “Nguy hiểm” cho nhãn đó trong Cấu hình.')}</p>
+              </>
+            )}
+          </Card>
+        </div>
       </div>
     </div>
   )

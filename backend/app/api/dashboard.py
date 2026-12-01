@@ -25,6 +25,17 @@ def dashboard(db: Session = Depends(get_db), user: User = Depends(get_current_us
     verified, dismissed = by_ver.get("verified", 0), by_ver.get("dismissed", 0)
     decided = verified + dismissed
     unassigned = db.query(Alert).filter(Alert.incident_id.is_(None)).count()
+    # Theo từng nhãn: tỉ lệ bỏ qua = precision vận hành của loại cảnh báo đó (căn cứ chỉnh ngưỡng hoặc tắt cờ nguy hiểm)
+    by_label_ver = {}
+    for label, st, n in (db.query(Alert.predicted_label, Alert.verification_status, func.count(Alert.id))
+                         .group_by(Alert.predicted_label, Alert.verification_status).all()):
+        by_label_ver.setdefault(label, {})[st] = n
+    dismissal_by_label = []
+    for label, v in by_label_ver.items():
+        ok, no, un = v.get("verified", 0), v.get("dismissed", 0), v.get("unverified", 0)
+        dismissal_by_label.append({"label": label, "verified": ok, "dismissed": no, "unverified": un,
+                                   "rate": round(no / (ok + no), 4) if ok + no else None})
+    dismissal_by_label.sort(key=lambda x: -(x["verified"] + x["dismissed"] + x["unverified"]))
     # MTTA: từ lúc tạo sự cố đến lần đầu chuyển Đang xử lý. MTTR: từ lúc tạo đến resolved_at, chỉ tính sự cố
     # đang ở Đã xử lý hoặc Đã đóng (mở lại rồi xử lý lại thì resolved_at là lần cuối). Tính bằng Python để chạy
     # đúng trên cả SQL Server lẫn SQLite.
@@ -48,4 +59,5 @@ def dashboard(db: Session = Depends(get_db), user: User = Depends(get_current_us
         "false_positive_rate": round(dismissed / decided, 4) if decided else None,
         "mtta_seconds": mtta["seconds"], "mtta_count": mtta["count"],
         "mttr_seconds": mttr["seconds"], "mttr_count": mttr["count"],
+        "dismissal_by_label": dismissal_by_label,
     }

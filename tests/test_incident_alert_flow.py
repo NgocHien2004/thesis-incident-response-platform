@@ -2,6 +2,8 @@ import argparse, csv, io, json, os, sys, time
 import requests
 
 BASE = "http://127.0.0.1:8000"
+# Chuyển sang Đã xử lý bắt buộc có kết luận (ít nhất 10 ký tự)
+RESOLVE = {"new_status": "resolved", "note": "Đã chặn IP nguồn, lưu lượng trở lại bình thường"}
 passed = failed = 0
 results = []
 
@@ -162,6 +164,8 @@ def run(args):
     check("Mã sự cố đúng dạng INC-năm-số", inc["code"].startswith("INC-") and inc["code"].count("-") == 2, inc["code"])
     s, other = new_incident(api, "Sự cố phishing thử nghiệm", attack_type="phishing", severity="medium", source="email")
     check("Mã sự cố không trùng nhau", other["code"] != inc["code"])
+    s, sg = api.get(f"/incidents/{other['id']}/suggestion")
+    check("Sự cố chưa có cảnh báo thì không có gợi ý loại tấn công", s == 200 and sg["attack_type"] is None and sg["total"] == 0)
     s, _ = new_incident(api, severity="cuc_cao")
     check("Mức độ sai bị từ chối", s == 422)
     s, _ = new_incident(api, attack_type="khong_co")
@@ -273,7 +277,7 @@ def run(args):
     s, b = api.upload(inc_id, "network", "ten_khac.csv", content)
     check("Cùng nội dung trong cùng sự cố bị chặn (409)", s == 409, str(b.get("detail"))[:80])
     s, up_o = api.upload(other["id"], "network", "luong_mang.csv", content)
-    check("Cùng file ở sự cố khác vẫn nhận nhưng cảnh báo", s == 202 and up_o["warnings"], str(up_o.get("warnings")))
+    check("Cùng file ở sự cố khác vẫn nhận nhưng cảnh báo", s == 202 and up_o["warnings"] and inc["code"] in up_o["warnings"][0], str(up_o.get("warnings")))
     wait_upload(api, up_o["id"])
 
     print("\n── 7b. Danh sách file đã upload ──")
@@ -348,6 +352,11 @@ def run(args):
     check("Upload CSV email cũng chạy", upc["status"] == "completed" and upc["alert_count"] == 1)
     s, ups = api.get(f"/incidents/{i4['id']}/uploads")
     check("Danh sách file của sự cố", s == 200 and len(ups) == 2)
+    s, sg = api.get(f"/incidents/{i4['id']}/suggestion")
+    check("Gợi ý loại tấn công theo nhãn chiếm đa số (SPAM thành spam)", s == 200 and sg["attack_type"] == "spam" and sg["label"] == "SPAM" and sg["matches_current"] is False, str(sg))
+    s, _ = api.put(f"/incidents/{i4['id']}", {"attack_type": sg["attack_type"]})
+    s2, sg2 = api.get(f"/incidents/{i4['id']}/suggestion")
+    check("Áp dụng gợi ý thì gợi ý khớp loại hiện tại", s == 200 and sg2["matches_current"] is True)
 
     print("\n── 11. Xem, lọc, sắp xếp cảnh báo ──")
     s, big = new_incident(api, "Sự cố nhiều cảnh báo")
@@ -424,6 +433,10 @@ def run(args):
     expect = round(ver["dismissed"] / (ver["verified"] + ver["dismissed"]), 4) if ver["verified"] + ver["dismissed"] else None
     check("Tỉ lệ bỏ qua = Bỏ qua / (Đã xác minh + Bỏ qua)", db["false_positive_rate"] == expect, f"{db['false_positive_rate']} vs {expect}")
     check("Dashboard có thống kê theo loại tấn công", any(x["code"] == "ddos" for x in db["incidents_by_attack_type"]))
+    dbl = db["dismissal_by_label"]
+    check("Dashboard có tỉ lệ cảnh báo giả theo nhãn, khớp tổng toàn hệ thống",
+          sum(x["dismissed"] for x in dbl) == ver["dismissed"] and sum(x["verified"] for x in dbl) == ver["verified"]
+          and all((x["rate"] is None) == (x["verified"] + x["dismissed"] == 0) for x in dbl))
 
     print("\n── 14b. File đang xử lý chặn đổi trạng thái ──")
     s, sl = new_incident(api, "Sự cố file chạy chậm")
@@ -432,14 +445,14 @@ def run(args):
     check("Đang xử lý file thì chi tiết báo số file đang chạy", d["processing_uploads"] == 1, f"processing_uploads={d['processing_uploads']}")
     check("Danh sách chuyển trạng thái bỏ Đã xử lý/Đã đóng/Hủy khi còn file chạy", d["allowed_transitions"] == ["in_progress"], str(d["allowed_transitions"]))
     api.patch(f"/incidents/{sl['id']}/status", {"new_status": "in_progress"})
-    s, _ = api.patch(f"/incidents/{sl['id']}/status", {"new_status": "resolved"})
+    s, _ = api.patch(f"/incidents/{sl['id']}/status", RESOLVE)
     check("Không chuyển sang Đã xử lý khi còn file đang chạy", s == 409)
     s, _ = api.patch(f"/incidents/{sl['id']}/status", {"new_status": "cancelled", "note": "thử hủy"})
     check("Không hủy khi còn file đang chạy", s == 409)
     check("Không xóa khi còn file đang chạy", api.delete(f"/incidents/{sl['id']}")[0] == 409)
     ups = wait_upload(api, ups["id"])
     check("File chạy chậm xong bình thường", ups["status"] == "completed")
-    s, r = api.patch(f"/incidents/{sl['id']}/status", {"new_status": "resolved"})
+    s, r = api.patch(f"/incidents/{sl['id']}/status", RESOLVE)
     check("Xong file thì chuyển trạng thái được", s == 200)
 
     print("\n── 15. Chuyển trạng thái sự cố ──")
@@ -449,7 +462,9 @@ def run(args):
     check("Trạng thái lạ bị từ chối", s == 422)
     s, r = api.patch(f"/incidents/{inc_id}/status", {"new_status": "in_progress"})
     check("Mới sang Đang xử lý", s == 200 and r["status"] == "in_progress")
-    s, r = api.patch(f"/incidents/{inc_id}/status", {"new_status": "resolved"})
+    s, _ = api.patch(f"/incidents/{inc_id}/status", {"new_status": "resolved", "note": "ngắn"})
+    check("Đánh dấu đã xử lý bắt buộc có kết luận đủ dài", s == 422)
+    s, r = api.patch(f"/incidents/{inc_id}/status", RESOLVE)
     check("Đang xử lý sang Đã xử lý, có mốc resolved_at", s == 200 and r["resolved_at"])
     s, up_r = api.upload(inc_id, "network", "muon.csv", network_csv(features, ["ddos"]))
     check("Không upload được khi sự cố đã xử lý", s == 409)
@@ -457,7 +472,12 @@ def run(args):
     check("Mở lại sự cố bắt buộc có lý do", s == 422)
     s, r = api.patch(f"/incidents/{inc_id}/status", {"new_status": "in_progress", "note": "Phát hiện thêm luồng"})
     check("Mở lại có lý do thì được, xóa resolved_at", s == 200 and r["resolved_at"] is None)
-    api.patch(f"/incidents/{inc_id}/status", {"new_status": "resolved"})
+    api.patch(f"/incidents/{inc_id}/status", RESOLVE)
+    s, _ = api.patch(f"/incidents/{inc_id}/status", {"new_status": "closed"})
+    check("Không đóng được khi còn cảnh báo chưa xác minh", s == 409)
+    pend_ids = [a["id"] for a in api.get(f"/incidents/{inc_id}/alerts", page_size=500)[1]["items"]
+                if a["verification_status"] == "unverified"]
+    api.post("/alerts/bulk-verify", {"alert_ids": pend_ids, "status": "verified"})
     s, r = api.patch(f"/incidents/{inc_id}/status", {"new_status": "closed"})
     check("Đã xử lý sang Đã đóng, có mốc closed_at", s == 200 and r["closed_at"])
     s, _ = api.patch(f"/incidents/{inc_id}/status", {"new_status": "in_progress", "note": "thử"})
@@ -475,6 +495,12 @@ def run(args):
     seq = [(h["old_status"], h["new_status"]) for h in hist]
     check("Lịch sử chuyển trạng thái đủ và đúng thứ tự", seq == [(None, "new"), ("new", "in_progress"), ("in_progress", "resolved"), ("resolved", "in_progress"), ("in_progress", "resolved"), ("resolved", "closed")], str(seq))
     check("Lịch sử ghi người đổi và lý do", all(h["changed_by_name"] for h in hist) and any(h["note"] == "Phát hiện thêm luồng" for h in hist))
+    check("Lịch sử lưu kết luận xử lý", any(h["new_status"] == "resolved" and h["note"] == RESOLVE["note"] for h in hist))
+    s, db2 = api.get("/dashboard")
+    check("Dashboard có MTTA và MTTR", s == 200 and db2["mtta_count"] >= 1 and db2["mttr_count"] >= 1
+          and db2["mtta_seconds"] is not None and db2["mttr_seconds"] is not None
+          and db2["mtta_seconds"] >= 0 and db2["mttr_seconds"] >= 0,
+          f"mtta={db2.get('mtta_seconds')}s ({db2.get('mtta_count')}), mttr={db2.get('mttr_seconds')}s ({db2.get('mttr_count')})")
 
     print("\n── 16. Hủy và xóa sự cố ──")
     s, e1 = new_incident(api, "Sự cố tạo nhầm")

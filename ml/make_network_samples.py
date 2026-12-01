@@ -23,6 +23,7 @@ model = joblib.load("models/rf_multiclass.pkl")
 model.set_params(verbose=0)
 labels = json.load(open("models/network_labels.json", encoding="utf-8"))
 classes = [labels[int(c)] for c in model.classes_]
+benign_idx = classes.index("BENIGN")
 
 
 def clean(name):  # giống train_multiclass.py
@@ -40,10 +41,15 @@ cand = pd.concat(frames, ignore_index=True)
 cand["Label"] = cand["Label"].map(clean)
 cand[features] = cand[features].replace([np.inf, -np.inf], np.nan).fillna(0)
 
+# Quy tắc B (giống ml/serve.py): P(tấn công) = 1 - P(BENIGN); đủ 0,5 thì nhãn là lớp tấn công cao nhất
 proba = model.predict_proba(scaler.transform(cand[features].to_numpy(dtype=float)))
-best = proba.argmax(axis=1)
-cand["pred"] = [classes[b] for b in best]
-cand["conf"] = proba.max(axis=1).round(4)
+p_attack = 1.0 - proba[:, benign_idx]
+attack_only = proba.copy()
+attack_only[:, benign_idx] = -1.0
+best_attack = attack_only.argmax(axis=1)
+is_attack = p_attack >= 0.5
+cand["pred"] = np.where(is_attack, [classes[b] for b in best_attack], "BENIGN")
+cand["conf"] = np.where(is_attack, p_attack, proba[:, benign_idx]).round(4)
 
 # Cảnh báo "thật": dự đoán đúng nhãn tấn công và đạt ngưỡng
 pool = cand[(cand["pred"] != "BENIGN") & (cand["pred"] == cand["Label"]) & (cand["conf"] >= THRESHOLD)]
@@ -69,5 +75,5 @@ out.to_csv(OUT + ".csv", index=False)
 out.to_json(OUT + ".json", orient="records", force_ascii=False, indent=1)
 
 print(f"Đã tạo {OUT}.csv và {OUT}.json: {len(demo)} dòng")
-print(f"Kỳ vọng với ngưỡng {THRESHOLD}: {len(alerts)} cảnh báo / {len(demo)} dòng")
+print(f"Kỳ vọng với ngưỡng {THRESHOLD} (quy tắc B): {len(alerts)} cảnh báo / {len(demo)} dòng")
 print(alerts["pred"].value_counts().to_string())

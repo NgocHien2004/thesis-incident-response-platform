@@ -9,7 +9,7 @@ from app.core.dependencies import get_current_user
 from app.core.paging import apply_page, page_response
 from app.core.timeutils import utcnow
 from app.core.constants import (INCIDENT_STATUSES, INCIDENT_TRANSITIONS, SEVERITIES, INCIDENT_SOURCES,
-                                BLOCKED_WHILE_PROCESSING, NOTE_REQUIRED, RESOLVE_NOTE_MIN)
+                                BLOCKED_WHILE_PROCESSING, NOTE_REQUIRED, RESOLVE_NOTE_MIN, LABEL_TO_ATTACK_TYPE)
 from app.models.user import User
 from app.models.incident import Incident, AttackType, IncidentStatusHistory
 from app.models.alert import Alert
@@ -175,6 +175,35 @@ def get_incident(incident_id: int, db: Session = Depends(get_db), user: User = D
         "allowed_transitions": allowed, "can_delete": not has_alerts(db, inc.id),
     })
     return data
+
+@router.get("/{incident_id}/suggestion")
+def attack_type_suggestion(incident_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    # Gợi ý loại tấn công: loại ứng với nhãn chiếm nhiều nhất trong các cảnh báo chưa bị bỏ qua của sự cố.
+    # Đây là quy tắc đếm trên đầu ra của mô hình, không phải một mô hình thứ hai; không tự đổi gì.
+    inc = get_incident_or_404(db, incident_id)
+    rows = (db.query(Alert.predicted_label, func.count(Alert.id))
+            .filter(Alert.incident_id == inc.id, Alert.verification_status != "dismissed")
+            .group_by(Alert.predicted_label).all())
+    total = sum(n for _, n in rows)
+    breakdown = [{"label": l, "count": n} for l, n in sorted(rows, key=lambda r: -r[1])]
+    empty = {"attack_type": None, "attack_type_name": None, "label": None, "count": 0, "total": total,
+             "share": None, "matches_current": False, "breakdown": breakdown}
+    by_type, top_label = {}, {}
+    for label, n in rows:
+        code = LABEL_TO_ATTACK_TYPE.get(label)
+        if code:
+            by_type[code] = by_type.get(code, 0) + n
+            if code not in top_label or n > top_label[code][1]:
+                top_label[code] = (label, n)
+    if not by_type:
+        return empty
+    code, n = max(by_type.items(), key=lambda kv: kv[1])
+    at = db.get(AttackType, code)
+    if not at or not at.is_active:
+        return empty
+    return {"attack_type": code, "attack_type_name": at.name_vi, "label": top_label[code][0], "count": n,
+            "total": total, "share": round(n / total, 4), "matches_current": code == inc.attack_type,
+            "breakdown": breakdown}
 
 @router.put("/{incident_id}", response_model=IncidentOut)
 def update_incident(incident_id: int, payload: IncidentUpdate, db: Session = Depends(get_db),

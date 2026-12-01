@@ -1,7 +1,7 @@
 {
-  "passed": 146,
+  "passed": 158,
   "failed": 0,
-  "total": 146,
+  "total": 158,
   "pass_rate_pct": 100.0,
   "details": [
     {
@@ -77,10 +77,15 @@
     {
       "test": "Mã sự cố đúng dạng INC-năm-số",
       "pass": true,
-      "note": "INC-2026-0001"
+      "note": "INC-2026-0009"
     },
     {
       "test": "Mã sự cố không trùng nhau",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "test": "Sự cố chưa có cảnh báo thì không có gợi ý loại tấn công",
       "pass": true,
       "note": ""
     },
@@ -332,7 +337,27 @@
     {
       "test": "Cùng file ở sự cố khác vẫn nhận nhưng cảnh báo",
       "pass": true,
-      "note": "['File giống hệt file đã upload ở sự cố INC-2026-0001']"
+      "note": "['File giống hệt file đã upload ở sự cố INC-2026-0009']"
+    },
+    {
+      "test": "Danh sách file liệt kê cả hai file trùng tên",
+      "pass": true,
+      "note": "200"
+    },
+    {
+      "test": "Hai file trùng tên phân biệt bằng mã và sự cố",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "test": "File có số dòng bình thường và số cảnh báo",
+      "pass": true,
+      "note": "{'id': 1, 'incident_id': 9, 'incident_code': 'INC-2026-0009', 'original_filename': 'luong_mang.csv', 'name_count': 2, 'data_type': 'network', 'file_size_bytes': 897, 'row_count': 20, 'status': 'completed', 'error_message': None, 'alert_count': 6, 'benign_count': 10, 'unverified_count': 6, 'verified_count': 0, 'dismissed_count': 0, 'avg_confidence': 0.88601, 'uploaded_by_name': 'Nguyễn Văn An', 'uploaded_at': '2026-12-01T15:39:41.807000', 'processed_at': '2026-12-01T15:39:41.843000'}"
+    },
+    {
+      "test": "Tìm cảnh báo theo số dòng trong file",
+      "pass": true,
+      "note": ""
     },
     {
       "test": "Hạ ngưỡng xuống 0.5 thì PortScan cũng sinh cảnh báo",
@@ -382,7 +407,7 @@
     {
       "test": "Upload JSON email được nhận",
       "pass": true,
-      "note": "{'id': 8, 'incident_id': 10, 'original_filename': 'mail.json', 'data_type': 'email', 'file_hash': 'b"
+      "note": "{'id': 8, 'incident_id': 18, 'incident_code': 'INC-2026-0018', 'original_filename': 'mail.json', 'da"
     },
     {
       "test": "Phân bố nhãn email đúng",
@@ -411,6 +436,16 @@
     },
     {
       "test": "Danh sách file của sự cố",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "test": "Gợi ý loại tấn công theo nhãn chiếm đa số (SPAM thành spam)",
+      "pass": true,
+      "note": "{'attack_type': 'spam', 'attack_type_name': 'Spam', 'label': 'SPAM', 'count': 3, 'total': 3, 'share': 1.0, 'matches_current': False, 'breakdown': [{'label': 'SPAM', 'count': 3}]}"
+    },
+    {
+      "test": "Áp dụng gợi ý thì gợi ý khớp loại hiện tại",
       "pass": true,
       "note": ""
     },
@@ -580,6 +615,11 @@
       "note": ""
     },
     {
+      "test": "Dashboard có tỉ lệ cảnh báo giả theo nhãn, khớp tổng toàn hệ thống",
+      "pass": true,
+      "note": ""
+    },
+    {
       "test": "Đang xử lý file thì chi tiết báo số file đang chạy",
       "pass": true,
       "note": "processing_uploads=1"
@@ -630,6 +670,11 @@
       "note": ""
     },
     {
+      "test": "Đánh dấu đã xử lý bắt buộc có kết luận đủ dài",
+      "pass": true,
+      "note": ""
+    },
+    {
       "test": "Đang xử lý sang Đã xử lý, có mốc resolved_at",
       "pass": true,
       "note": ""
@@ -646,6 +691,11 @@
     },
     {
       "test": "Mở lại có lý do thì được, xóa resolved_at",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "test": "Không đóng được khi còn cảnh báo chưa xác minh",
       "pass": true,
       "note": ""
     },
@@ -688,6 +738,16 @@
       "test": "Lịch sử ghi người đổi và lý do",
       "pass": true,
       "note": ""
+    },
+    {
+      "test": "Lịch sử lưu kết luận xử lý",
+      "pass": true,
+      "note": ""
+    },
+    {
+      "test": "Dashboard có MTTA và MTTR",
+      "pass": true,
+      "note": "mtta=2573s (7), mttr=4324s (5)"
     },
     {
       "test": "Hủy sự cố bắt buộc có lý do",

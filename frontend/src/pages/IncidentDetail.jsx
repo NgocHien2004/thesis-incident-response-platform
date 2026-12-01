@@ -8,7 +8,7 @@ import IncidentFormModal from '../components/IncidentFormModal'
 import AlertsTable from '../components/AlertsTable'
 import UploadPanel from '../components/UploadPanel'
 import { useI18n } from '../i18n'
-import { getIncident, listUploads, getHistory, changeStatus, deleteIncident } from '../api'
+import { getIncident, listUploads, getHistory, changeStatus, deleteIncident, updateIncident, getSuggestion } from '../api'
 import {
   STATUS, SEVERITY, SOURCES, formatDateTime, errMsg, transitionLabel, needsReason, isTerminal, canUpload,
 } from '../utils/format'
@@ -36,6 +36,7 @@ export default function IncidentDetail() {
   const [showEdit, setShowEdit] = useState(false)
   const [transition, setTransition] = useState(null)
   const [showDelete, setShowDelete] = useState(false)
+  const [suggestion, setSuggestion] = useState(null)
   const prevStatus = useRef({})
 
   const loadIncident = useCallback(async () => {
@@ -81,6 +82,14 @@ export default function IncidentDetail() {
     return () => clearInterval(timer)
   }, [hasActive, refreshUploads])
 
+  // Gợi ý loại tấn công cập nhật khi số cảnh báo hoặc loại hiện tại đổi
+  const alertCount = inc?.alert_count
+  const currentType = inc?.attack_type
+  useEffect(() => {
+    if (alertCount == null) return
+    getSuggestion(id).then(r => setSuggestion(r.data)).catch(() => setSuggestion(null))
+  }, [id, alertCount, currentType])
+
   if (!inc) return <LoadingSpinner />
 
   const terminal = isTerminal(inc.status)
@@ -109,6 +118,16 @@ export default function IncidentDetail() {
     } catch (err) {
       toast.error(errMsg(err))
       setShowDelete(false)
+    }
+  }
+
+  const applySuggestion = async () => {
+    try {
+      await updateIncident(inc.id, { attack_type: suggestion.attack_type })
+      toast.success(t('Đã đổi loại tấn công'))
+      await loadIncident()
+    } catch (err) {
+      toast.error(errMsg(err))
     }
   }
 
@@ -152,6 +171,16 @@ export default function IncidentDetail() {
       {inc.processing_uploads > 0 && (
         <div className="text-sm bg-blue-50 border border-blue-200 text-blue-800 rounded-lg px-4 py-2">
           {t('Đang xử lý {n} file. Chưa thể chuyển sang Đã xử lý, Đã đóng hoặc Hủy cho đến khi xong.', { n: inc.processing_uploads })}
+        </div>
+      )}
+
+      {!terminal && suggestion?.attack_type && !suggestion.matches_current && (
+        <div className="text-sm bg-indigo-50 border border-indigo-200 text-indigo-900 rounded-lg px-4 py-3 flex flex-wrap items-center gap-3">
+          <span className="flex-1 min-w-48">
+            {t('AI gợi ý loại tấn công: {name} ({n}/{total} cảnh báo có nhãn {label}). Chuyên viên quyết định có áp dụng hay không.',
+              { name: t(suggestion.attack_type_name), n: suggestion.count, total: suggestion.total, label: suggestion.label })}
+          </span>
+          <button onClick={applySuggestion} className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg">{t('Áp dụng gợi ý')}</button>
         </div>
       )}
 
