@@ -16,7 +16,8 @@ MODEL_DIR = _md if os.path.isabs(_md) else os.path.join(HERE, _md)
 
 # Tên hiển thị, tiền tố phiên bản và tên file của từng mô hình; ghi đè từng khóa bằng MODEL_DIR/model_info.json
 INFO = {
-    "network": {"name": "Random Forest nhiều lớp", "prefix": "rf_multiclass", "file": "rf_multiclass.pkl"},
+    #"network": {"name": "Random Forest nhiều lớp", "prefix": "rf_multiclass", "file": "rf_multiclass.pkl"},
+    "network": {"name": "Gradient Boosting nhiều lớp", "prefix": "gb_multiclass", "file": "gb_multiclass.pkl"},
     "email": {"name": "TF-IDF + Linear SVM", "prefix": "email_svm", "file": "email_svm.pkl"},
 }
 _info_path = os.path.join(MODEL_DIR, "model_info.json")
